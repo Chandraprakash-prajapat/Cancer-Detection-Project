@@ -22,6 +22,8 @@ EXPERIMENT_NAME = "Cancer_Detection_Experiment"
 
 data = pd.read_csv(DATA_PATH)
 X = data.drop(["diagnosis", "id", "Unnamed: 32"], axis=1)
+# Match the API field names (for example, concave_points_mean).
+X.columns = X.columns.str.replace(" ", "_", regex=False)
 y = data["diagnosis"]
 
 # All classifiers use the same stratified hold-out split.
@@ -73,7 +75,7 @@ for name, classifier in classifiers.items():
         print(f"{name} logged to MLflow: {metrics}")
 
 comparison = pd.DataFrame(results).sort_values(
-    by="recall_malignant", ascending=False
+    by=["recall_malignant", "f1_malignant"], ascending=[False, False]
 )
 comparison.to_csv(RESULTS_PATH, index=False)
 
