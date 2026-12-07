@@ -1,0 +1,74 @@
+name: Train and smoke-test cancer detection
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/**"
+      - "datapreprocessing/**"
+      - "src/**"
+      - "main.py"
+      - "requirements.txt"
+      - ".github/workflows/cancer-detection-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  train-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt httpx
+
+      - name: Train models and generate comparison
+        run: python src/train.py
+
+      - name: Smoke-test FastAPI health and prediction
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          from fastapi.testclient import TestClient
+          import main
+
+          client = TestClient(main.app)
+          health = client.get("/health")
+          assert health.status_code == 200, health.text
+          assert health.json().get("status") == "ok", health.text
+
+          frame = pd.read_csv("data/Cancer_Data.csv")
+          features = frame.drop(columns=["diagnosis", "id", "Unnamed: 32"])
+          features.columns = features.columns.str.replace(" ", "_", regex=False)
+          payload = features.iloc[0].astype(float).to_dict()
+
+          response = client.post("/predict", json=payload)
+          assert response.status_code == 200, response.text
+          body = response.json()
+          assert isinstance(body.get("prediction"), list), body
+          assert len(body["prediction"]) == 1, body
+          assert body["prediction"][0] in {"B", "M"}, body
+          print("API smoke test passed:", body)
+          PY
+
+      - name: Upload model comparison
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cancer-model-comparison
+          path: model_comparison.csv
+          if-no-files-found: warn
+          retention-days: 14
