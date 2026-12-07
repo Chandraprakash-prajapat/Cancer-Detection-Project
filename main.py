@@ -28,7 +28,7 @@ def load_selected_model():
 
         runs = client.search_runs(
             experiment_ids=[experiment.experiment_id],
-            order_by=["metrics.recall_malignant DESC"],
+            order_by=["metrics.recall_malignant DESC", "metrics.f1_malignant DESC"],
             max_results=1,
         )
         if not runs:
