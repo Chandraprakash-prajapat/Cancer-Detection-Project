@@ -15,7 +15,8 @@ The project demonstrates the complete workflow from data preprocessing and model
 
 - Data preprocessing pipeline
 - Training and comparison of multiple Machine Learning models
-- Selection of the best-performing model
+- Training and evaluation of Logistic Regression, Decision Tree and Random Forest models
+- MLflow logging of model runs, evaluation metrics and model artifacts
 - MLflow experiment tracking and model management
 - FastAPI REST API for predictions
 - Interactive Streamlit web application
@@ -56,10 +57,10 @@ Train Multiple Models
 Model Evaluation
       │
       ▼
-Best Model Selection
+MLflow Experiment Tracking
       │
       ▼
-MLflow Model Tracking
+Compare Logged Runs
       │
       ▼
 FastAPI Backend
@@ -73,6 +74,40 @@ Docker
       ▼
 AWS EC2 Deployment
 ```
+
+---
+
+## Model evaluation
+
+The committed notebook contains an evaluation of a **Logistic Regression pipeline** on the Breast Cancer Wisconsin dataset. The notebook maps malignant (M) to class 1 and benign (B) to class 0, then uses an 80/20 train-test split with `random_state=42`.
+
+| Metric | Saved notebook result |
+|---|---:|
+| Test accuracy | 97.37% |
+| Precision (malignant as positive class) | 97.62% |
+| Recall (malignant as positive class) | 95.35% |
+| 5-fold cross-validation mean accuracy | 98.07% |
+
+Confusion matrix from the saved test run (rows = actual class, columns = predicted class; order B, M):
+
+| Actual \\ Predicted | Benign (B) | Malignant (M) |
+|---|---:|---:|
+| Benign (B) | 70 | 1 |
+| Malignant (M) | 2 | 41 |
+
+**Important:** These figures describe the Logistic Regression experiment saved in `notebooks/model.ipynb`; they are not a three-model comparison table. The separate `src/train.py` script trains Logistic Regression, Decision Tree and Random Forest and logs each run to MLflow. Run that script and compare its MLflow runs before publishing a model-by-model leaderboard. Results are dataset- and split-dependent and are not clinical validation.
+
+---
+
+## Screenshots
+
+<p align="center">
+  <img src="images/app.png" alt="Application screenshot" width="80%">
+</p>
+
+| Docker setup | AWS EC2 deployment |
+|---|---|
+| ![Docker setup](images/docker.png) | ![AWS EC2 deployment](images/aws.png) |
 
 ---
 
@@ -251,7 +286,7 @@ Deployment steps:
 
 GitHub: https://github.com/Chandraprakash-prajapat
 
-LinkedIn: *https://www.linkedin.com/in/chandraprakashprajapat *
+LinkedIn: [Chandraprakash Prajapat](https://www.linkedin.com/in/chandraprakashprajapat/)
 
 ---
 
