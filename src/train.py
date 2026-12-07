@@ -70,7 +70,14 @@ for name, classifier in classifiers.items():
         }
 
         mlflow.log_metrics(metrics)
-        mlflow.sklearn.log_model(model, artifact_path="model")
+        # This pipeline contains pandas/sklearn preprocessing state that skops
+        # cannot serialize in the current dependency set. cloudpickle supports it.
+        # Only load MLflow artifacts produced by this trusted project/repository.
+        mlflow.sklearn.log_model(
+            model,
+            artifact_path="model",
+            serialization_format="cloudpickle",
+        )
         results.append({"model": name, **metrics})
         print(f"{name} logged to MLflow: {metrics}")
 
