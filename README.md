@@ -7,17 +7,16 @@
 ---
 An end-to-end Machine Learning project that predicts whether a breast tumor is **Benign (B)** or **Malignant (M)** using the Breast Cancer Wisconsin Dataset.
 
-The project demonstrates the complete workflow from data preprocessing and model training to model comparison, experiment tracking with MLflow, API development using FastAPI, frontend development with Streamlit, Docker containerization, and deployment on AWS EC2.
+The project covers data preprocessing, training multiple classifiers, logging model runs and evaluation metrics with MLflow, serving predictions through FastAPI, building a Streamlit frontend, containerizing the services with Docker Compose, and deployment on AWS EC2.
 
 ---
 
 ## Features
 
 - Data preprocessing pipeline
-- Training and comparison of multiple Machine Learning models
-- Training and evaluation of Logistic Regression, Decision Tree and Random Forest models
-- MLflow logging of model runs, evaluation metrics and model artifacts
-- MLflow experiment tracking and model management
+- Train Logistic Regression, Decision Tree and Random Forest classifiers
+- Log each training run, evaluation metrics and model artifacts with MLflow
+- Inspect and compare logged experiment runs in MLflow
 - FastAPI REST API for predictions
 - Interactive Streamlit web application
 - Dockerized backend and frontend
@@ -57,10 +56,10 @@ Train Multiple Models
 Model Evaluation
       │
       ▼
-MLflow Experiment Tracking
+Log Metrics and Models to MLflow
       │
       ▼
-Compare Logged Runs
+Compare Experiment Runs
       │
       ▼
 FastAPI Backend
@@ -79,13 +78,14 @@ AWS EC2 Deployment
 
 ## Model evaluation
 
-The committed notebook contains an evaluation of a **Logistic Regression pipeline** on the Breast Cancer Wisconsin dataset. The notebook maps malignant (M) to class 1 and benign (B) to class 0, then uses an 80/20 train-test split with `random_state=42`.
+The committed notebook contains an evaluation of a **Logistic Regression pipeline** on the Breast Cancer Wisconsin dataset (569 rows; 114 rows in the 20% test split). The notebook maps malignant (M) to class 1 and benign (B) to class 0, then uses an 80/20 train-test split with `random_state=42`.
 
 | Metric | Saved notebook result |
 |---|---:|
 | Test accuracy | 97.37% |
 | Precision (malignant as positive class) | 97.62% |
 | Recall (malignant as positive class) | 95.35% |
+| F1-score (derived from the saved confusion matrix) | 96.47% |
 | 5-fold cross-validation mean accuracy | 98.07% |
 
 Confusion matrix from the saved test run (rows = actual class, columns = predicted class; order B, M):
@@ -95,7 +95,7 @@ Confusion matrix from the saved test run (rows = actual class, columns = predict
 | Benign (B) | 70 | 1 |
 | Malignant (M) | 2 | 41 |
 
-**Important:** These figures describe the Logistic Regression experiment saved in `notebooks/model.ipynb`; they are not a three-model comparison table. The separate `src/train.py` script trains Logistic Regression, Decision Tree and Random Forest and logs each run to MLflow. Run that script and compare its MLflow runs before publishing a model-by-model leaderboard. Results are dataset- and split-dependent and are not clinical validation.
+**Important:** These figures describe only the Logistic Regression experiment saved in `notebooks/model.ipynb`; they are not a three-model comparison table, and they do not necessarily describe the model currently configured in the API. The separate `src/train.py` script trains Logistic Regression, Decision Tree and Random Forest and logs accuracy, precision, recall and F1-score for each run to MLflow. Its actual per-model results should be read from those MLflow runs before publishing a model-by-model leaderboard. Results are dataset- and split-dependent and are not clinical validation.
 
 ---
 
@@ -115,25 +115,21 @@ Confusion matrix from the saved test run (rows = actual class, columns = predict
 
 ```text
 Cancer-Detection-Project/
-│
-├── data/
-├── datapreprocessing/
-├── images/
-├── mlruns/
-├── models/
-├── notebooks/
-├── src/
-├── tests/
-│
+├── data/Cancer_Data.csv
+├── datapreprocessing/preprocess.py
+├── images/                 # cover, app, Docker and AWS screenshots
+├── notebooks/model.ipynb   # Logistic Regression evaluation notebook
+├── src/train.py            # multi-model MLflow training script
 ├── Dockerfile.backend
 ├── Dockerfile.frontend
 ├── docker-compose.yaml
-├── frontend.py
-├── main.py
+├── frontend.py             # Streamlit UI
+├── main.py                 # FastAPI prediction API
 ├── requirements.txt
-├── mlflow.db
 └── README.md
 ```
+
+The MLflow tracking store (`mlruns/` and `mlflow.db`) is generated locally and ignored by Git; it is not included in this repository.
 
 ---
 
@@ -180,6 +176,18 @@ pip install -r requirements.txt
 ---
 
 ## Run Locally
+
+### Important MLflow model prerequisite
+
+`main.py` currently loads a model from a specific local MLflow artifact path under `mlruns/`. The `mlruns/` directory and `mlflow.db` are ignored by Git and are not present in a fresh clone. Running `src/train.py` creates new MLflow runs, but the model artifact ID in `main.py` must then be changed to the artifact generated by the selected run. Until that path is made configurable or resolved from MLflow automatically, a fresh clone is not a one-command deployment.
+
+Train and log the classifiers first:
+
+```bash
+python src/train.py
+```
+
+Inspect the generated MLflow runs, select the intended model, and configure the matching model artifact path in `main.py` before starting the API.
 
 ### Start the FastAPI Backend
 
@@ -256,9 +264,9 @@ Deployment steps:
 
 - Building an end-to-end Machine Learning application
 - Data preprocessing and feature preparation
-- Training and comparing multiple Machine Learning models
-- Selecting the best-performing model
-- Tracking experiments using MLflow
+- Training Logistic Regression, Decision Tree and Random Forest models
+- Evaluating classifiers with accuracy, precision, recall and F1-score
+- Tracking model runs and metrics using MLflow
 - Building REST APIs with FastAPI
 - Developing interactive applications using Streamlit
 - Containerizing applications with Docker
