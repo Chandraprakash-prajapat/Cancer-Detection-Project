@@ -3,8 +3,9 @@ pandas
 scikit-learn
 matplotlib
 seaborn
-joblib
 mlflow
-flask
+fastapi
+uvicorn
+pydantic
 streamlit
 requests
