@@ -41,6 +41,25 @@ The project covers data preprocessing, training multiple classifiers, logging mo
 - Git & GitHub |
 
 
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Breast Cancer Wisconsin CSV] --> B[Data preprocessing pipeline]
+    B --> C[Train classifiers]
+    C --> D[Evaluate: accuracy, precision, recall, F1]
+    D --> E[MLflow tracking]
+    E --> F[Select model artifact]
+    F --> G[FastAPI prediction endpoint]
+    G --> H[Streamlit frontend]
+    H --> I[Docker Compose]
+    I --> J[AWS EC2 deployment]
+```
+
+The training script logs the Logistic Regression, Decision Tree and Random Forest runs to MLflow. The FastAPI application loads a selected logged model artifact; the Streamlit frontend sends the 30 tumor measurements to the API.
+
+---
+
 ## Project Workflow
 
 ```text
